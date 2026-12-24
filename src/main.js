@@ -1070,3 +1070,124 @@ document.querySelectorAll('.copy-btn').forEach(btn => {
 
   applyTarget(0, true);
 })();
+
+// Hidden interactive module
+(function () {
+  const SEQ = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let buf = [];
+  let logoClicks = 0;
+  let logoTimer = null;
+  let overlay = null;
+  let outEl = null;
+  let inputEl = null;
+
+  function ensureUI() {
+    if (overlay) return;
+    overlay = document.createElement('div');
+    overlay.className = 'sys-egg-backdrop';
+    overlay.hidden = true;
+    overlay.innerHTML = `
+      <div class="sys-egg-term" role="dialog" aria-modal="true" aria-label="Debug console">
+        <div class="sys-egg-bar">
+          <span>root@portfolio:~# tty0</span>
+          <button type="button" class="sys-egg-close">ESC</button>
+        </div>
+        <div class="sys-egg-out" id="sysEggOut"></div>
+        <form class="sys-egg-form" id="sysEggForm" autocomplete="off">
+          <span>$&gt;</span>
+          <input class="sys-egg-input" id="sysEggInput" type="text" spellcheck="false" aria-label="Terminal input">
+        </form>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    outEl = overlay.querySelector('#sysEggOut');
+    inputEl = overlay.querySelector('#sysEggInput');
+    overlay.querySelector('.sys-egg-close').addEventListener('click', closeEgg);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeEgg(); });
+    overlay.querySelector('#sysEggForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const raw = inputEl.value.trim();
+      inputEl.value = '';
+      if (!raw) return;
+      handleCmd(raw);
+    });
+  }
+
+  function printLine(html) {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    outEl.appendChild(div);
+    outEl.scrollTop = outEl.scrollHeight;
+  }
+
+  function openEgg() {
+    ensureUI();
+    overlay.hidden = false;
+    document.body.classList.add('modal-open');
+    if (!outEl.childNodes.length) {
+      printLine('<span class="eg-ok">[OK]</span> handshake accepted.');
+      printLine('<span class="eg-hi">nishit@mangaluru</span> — backend · cloud · data');
+      printLine('type <span class="eg-ok">help</span> for commands.');
+    }
+    setTimeout(() => inputEl?.focus(), 20);
+  }
+
+  function closeEgg() {
+    if (!overlay) return;
+    overlay.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
+  function handleCmd(raw) {
+    const cmd = raw.toLowerCase();
+    printLine(`<span class="eg-hi">$&gt;</span> ${raw.replace(/</g, '&lt;')}`);
+    if (cmd === 'help') {
+      printLine('commands: <span class="eg-ok">whoami</span>, <span class="eg-ok">status</span>, <span class="eg-ok">blueprint</span>, <span class="eg-ok">sudo</span>, <span class="eg-ok">clear</span>, <span class="eg-ok">exit</span>');
+    } else if (cmd === 'whoami') {
+      printLine('Nishit S K — B.E. CSE \'27, Sahyadri College, Mangaluru.');
+    } else if (cmd === 'status') {
+      printLine('<span class="eg-ok">EU-NORTH-2</span> ~15 gCO₂/kWh · <span class="eg-warn">AP-SOUTH-1</span> ~710 gCO₂/kWh · gap: 47×');
+    } else if (cmd === 'blueprint') {
+      const on = document.documentElement.classList.toggle('blueprint-mode');
+      printLine(`blueprint mode: <span class="eg-ok">${on ? 'ON' : 'OFF'}</span>`);
+    } else if (cmd === 'sudo' || cmd.startsWith('sudo ')) {
+      printLine('<span class="eg-warn">nice try.</span> access logged.');
+    } else if (cmd === 'clear') {
+      outEl.innerHTML = '';
+    } else if (cmd === 'exit' || cmd === 'quit') {
+      closeEgg();
+    } else {
+      printLine(`command not found: ${cmd}. try <span class="eg-ok">help</span>.`);
+    }
+  }
+
+  addEventListener('keydown', e => {
+    if (overlay && !overlay.hidden && e.key === 'Escape') {
+      closeEgg();
+      return;
+    }
+    const tag = (e.target?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') return;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    buf.push(key);
+    if (buf.length > SEQ.length) buf.shift();
+    if (SEQ.every((k, i) => buf[i] === k)) {
+      buf = [];
+      openEgg();
+    }
+  });
+
+  const logoDot = document.querySelector('.logo-bubble span');
+  if (logoDot) {
+    logoDot.addEventListener('click', e => {
+      logoClicks++;
+      clearTimeout(logoTimer);
+      logoTimer = setTimeout(() => { logoClicks = 0; }, 1600);
+      if (logoClicks >= 7) {
+        e.preventDefault();
+        logoClicks = 0;
+        openEgg();
+      }
+    });
+  }
+})();

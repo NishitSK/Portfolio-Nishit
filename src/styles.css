@@ -2189,3 +2189,99 @@ p.hero-in, div.hero-in, aside.hero-in { display: block; }
   .ticker-track { animation: none; }
   .cs-head .cs-live::before { animation: none; }
 }
+
+/* Hidden overlay styles */
+.sys-egg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(3, 5, 12, 0.92);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.sys-egg-backdrop[hidden] { display: none; }
+.sys-egg-term {
+  width: 100%;
+  max-width: 640px;
+  background: #050811;
+  border: 2px solid #4F7BFF;
+  box-shadow: 0 0 48px rgba(27, 68, 216, 0.35), 10px 10px 0 #1B44D8;
+  font-family: var(--mono);
+  color: #C5D0F0;
+  position: relative;
+  overflow: hidden;
+}
+.sys-egg-term::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+.sys-egg-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: #0E1733;
+  border-bottom: 1px solid #263566;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7EE2B8;
+}
+.sys-egg-close {
+  background: transparent;
+  border: 1px solid #35477A;
+  color: #C5D0F0;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.sys-egg-close:hover { background: #1B44D8; border-color: #1B44D8; color: #fff; }
+.sys-egg-out {
+  padding: 18px 20px 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.sys-egg-out .eg-ok { color: #7EE2B8; }
+.sys-egg-out .eg-hi { color: #6E8CFF; }
+.sys-egg-out .eg-warn { color: #F5B971; }
+.sys-egg-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px 16px;
+  border-top: 1px solid #162247;
+}
+.sys-egg-form span { color: #7EE2B8; font-size: 12.5px; }
+.sys-egg-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  outline: none;
+}
+
+/* Inverted blueprint theme toggleable via hidden terminal */
+html.blueprint-mode {
+  filter: invert(0.92) hue-rotate(180deg);
+}
+html.blueprint-mode img {
+  filter: invert(1) hue-rotate(180deg);
+}
