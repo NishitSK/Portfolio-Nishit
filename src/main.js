@@ -2,6 +2,11 @@ import './styles.css';
 import { animate, stagger, scrambleText } from 'animejs';
 import { gsap } from 'gsap';
 import { REGIONS, PROJECTS, SKILL_DETAILS } from './data.js';
+import { initGridDispatch } from './easter-game.js';
+import { initGravityEgg } from './easter-gravity.js';
+
+initGridDispatch();
+initGravityEgg();
 
 const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
