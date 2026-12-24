@@ -1177,16 +1177,113 @@ document.querySelectorAll('.copy-btn').forEach(btn => {
     }
   });
 
-  const logoDot = document.querySelector('.logo-bubble span');
-  if (logoDot) {
-    logoDot.addEventListener('click', e => {
+  const logoTrigger = document.querySelector('.logo-bubble');
+  if (logoTrigger) {
+    logoTrigger.addEventListener('click', e => {
       logoClicks++;
       clearTimeout(logoTimer);
-      logoTimer = setTimeout(() => { logoClicks = 0; }, 1600);
-      if (logoClicks >= 7) {
+      logoTimer = setTimeout(() => { logoClicks = 0; }, 2000);
+      if (logoClicks >= 2) {
         e.preventDefault();
+      }
+      if (logoClicks >= 7) {
         logoClicks = 0;
         openEgg();
+      }
+    });
+  }
+})();
+
+// Second hidden interactive module
+(function () {
+  const CHARS = '01CO2gWh~+·/\\|[]#';
+  const WORD = 'rain';
+  let typed = '';
+  let footClicks = 0;
+  let footTimer = null;
+  let canvas = null;
+  let raf = null;
+
+  function stopRain() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    if (canvas) {
+      canvas.remove();
+      canvas = null;
+    }
+  }
+
+  function startRain() {
+    if (canvas) { stopRain(); return; }
+    canvas = document.createElement('canvas');
+    canvas.className = 'grid-rain-canvas';
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const fontSize = 15;
+    let width = (canvas.width = innerWidth);
+    let height = (canvas.height = innerHeight);
+    let cols = Math.ceil(width / fontSize);
+    let drops = Array.from({ length: cols }, () => Math.random() * -40);
+    let mx = width / 2;
+
+    const onResize = () => {
+      if (!canvas) return;
+      width = canvas.width = innerWidth;
+      height = canvas.height = innerHeight;
+      cols = Math.ceil(width / fontSize);
+      drops = Array.from({ length: cols }, (_, i) => drops[i] ?? Math.random() * -40);
+    };
+    const onMove = e => { mx = e.clientX; };
+    addEventListener('resize', onResize);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('click', () => {
+      removeEventListener('resize', onResize);
+      stopRain();
+    });
+
+    function draw() {
+      if (!canvas) return;
+      ctx.fillStyle = 'rgba(3, 5, 12, 0.08)';
+      ctx.fillRect(0, 0, width, height);
+      ctx.font = `${fontSize}px "IBM Plex Mono", ui-monospace, monospace`;
+
+      for (let i = 0; i < drops.length; i++) {
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+        const nearCursor = Math.abs(x - mx) < 90;
+        ctx.fillStyle = nearCursor ? '#7EE2B8' : (i % 5 === 0 ? '#6E8CFF' : '#2544A8');
+        const ch = CHARS[(Math.random() * CHARS.length) | 0];
+        ctx.fillText(ch, x, y);
+        if (y > height && Math.random() > 0.975) drops[i] = 0;
+        drops[i] += nearCursor ? 1.25 : 0.72;
+      }
+      raf = requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  addEventListener('keydown', e => {
+    if (canvas && e.key === 'Escape') { stopRain(); return; }
+    const tag = (e.target?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') return;
+    if (e.key.length === 1) {
+      typed = (typed + e.key.toLowerCase()).slice(-WORD.length);
+      if (typed === WORD) {
+        typed = '';
+        startRain();
+      }
+    }
+  });
+
+  const footerCopy = document.querySelector('footer.bottom .wrap span');
+  if (footerCopy) {
+    footerCopy.addEventListener('click', () => {
+      footClicks++;
+      clearTimeout(footTimer);
+      footTimer = setTimeout(() => { footClicks = 0; }, 2000);
+      if (footClicks >= 5) {
+        footClicks = 0;
+        startRain();
       }
     });
   }
